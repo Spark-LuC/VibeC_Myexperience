@@ -1,0 +1,266 @@
+.trail.map {
+  touch-action: none;
+  cursor: grab;
+}
+.trail.map:active {
+  cursor: grabbing;
+}
+.trail .pin,
+.trail .direction,
+.instruction,
+.skip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.trail .pin {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  animation: floaty 1.4s infinite;
+}
+.pin img {
+  display: block;
+  width: 52px;
+  margin: auto;
+  filter: drop-shadow(0 0 8px #ffda51);
+}
+.pin span,
+.instruction,
+.skip {
+  color: #fff9dd;
+  background: #173f40;
+  padding: 9px 20px;
+  box-shadow: 0 3px #0a2834;
+  font-weight: bold;
+}
+.pin span {
+  display: block;
+  padding: 4px 10px;
+  margin-top: 5px;
+}
+.instruction,
+.skip {
+  bottom: 3%;
+  left: 50%;
+  font-size: clamp(14px, 1.3vw, 22px);
+}
+.skip {
+  bottom: auto;
+  top: 12%;
+  font-size: 14px;
+}
+.direction b {
+  display: block;
+  font-size: 32px;
+  line-height: 1;
+}
+@keyframes floaty {
+  50% {
+    translate: 0 -5px;
+  }
+}
+.citybook,
+.letters {
+  background: #fff4d7;
+  border: 5px solid #543d36;
+  box-shadow:
+    inset 0 0 0 4px #e4bd78,
+    0 8px #2d222c55;
+  padding: 26px;
+  color: #383437;
+}
+.citybook {
+  position: absolute;
+  right: 6%;
+  top: 12%;
+  width: 42%;
+  max-height: 82%;
+  display: flex;
+  flex-direction: column;
+  animation: arrive 0.36s both;
+}
+.heading,
+.companies button,
+.letters > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.heading {
+  justify-content: space-between;
+  border-bottom: 2px solid #cfac77;
+  padding-bottom: 14px;
+  font-size: 15px;
+}
+.heading strong {
+  font-size: 26px;
+}
+.companies {
+  overflow: auto;
+}
+.companies button {
+  border-bottom: 1px dashed #cba572;
+  background: none;
+  color: #243b3b;
+  box-shadow: none;
+  flex-wrap: wrap;
+  padding: 15px 6px;
+  width: 100%;
+  text-align: left;
+  font-size: 17px;
+}
+.companies button:hover,
+.companies .viewing {
+  background: #ffdf97;
+  translate: none;
+  filter: none;
+}
+.companies img,
+.letters img {
+  height: 34px;
+  width: 48px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.companies small {
+  margin-left: auto;
+  color: #20605f;
+}
+.companies button div {
+  flex-basis: 100%;
+  font-size: 16px;
+  line-height: 1.8;
+  font-weight: 500;
+}
+.bottom {
+  text-align: center;
+  padding-top: 20px;
+  font-size: 16px;
+}
+.night {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #081924d9;
+  animation: dusk 1.6s both;
+}
+@keyframes dusk {
+  from {
+    background: #08192400;
+  }
+}
+.night > button {
+  background: none;
+  box-shadow: none;
+  color: #fff3c6;
+  font-size: 22px;
+  animation: arrive 0.55s 0.95s both;
+}
+.night > button img {
+  width: 166px;
+  display: block;
+  margin: 0 auto 22px;
+  animation: floaty 2s infinite;
+}
+.letters {
+  width: min(90%, 520px);
+  text-align: center;
+  max-height: 84%;
+  overflow: auto;
+}
+.letters h2 {
+  margin: 0 0 12px;
+  text-align: left;
+}
+.letters small {
+  display: inline;
+  color: #826544;
+  font-size: 16px;
+}
+.letters > div {
+  padding: 16px 4px;
+  border-top: 1px solid #d7ba86;
+  font-weight: bold;
+  animation: arrive 0.5s both;
+}
+.letters b {
+  margin-left: auto;
+  color: #925714;
+  background: #ffe197;
+  padding: 6px;
+  font-size: 15px;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 13px;
+  }
+}
+@media (max-width: 850px) {
+  .citybook {
+    inset: auto 3% 2%;
+    width: 94%;
+    max-height: 57%;
+    padding: 17px;
+  }
+  .companies button {
+    padding: 10px 3px;
+    font-size: 15px;
+    gap: 7px;
+  }
+  .companies img {
+    width: 34px;
+    height: 29px;
+  }
+  .letters {
+    padding: 15px;
+  }
+  .letters > div {
+    gap: 7px;
+    font-size: 16px;
+  }
+  .heading {
+    padding-bottom: 6px;
+  }
+  .bottom {
+    padding-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night,
+  .night > button,
+  .trail .pin,
+  .citybook,
+  .letters > div {
+    animation: none;
+  }
+}
+.trail .skip {
+  top: auto;
+  bottom: 2%;
+  left: auto;
+  right: 3%;
+  transform: none;
+}
+.trail .memory {
+  top: 15%;
+}
+.trail .resume {
+  font-size: 16px;
+  margin-left: 15px;
+}
+.trail.mail {
+  display: block;
+  background: transparent;
+}
+.night > button {
+  animation: arrive 0.5s 1s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .night > button {
+    animation: none;
+  }
+}
+.trail .pin{animation:none;translate:none}.trail .pin img{animation:floaty 1.4s infinite}.trail .pin:hover img{animation:none}@media(prefers-reduced-motion:reduce){.trail .pin img{animation:none}}

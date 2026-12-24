@@ -1,0 +1,77 @@
+const scroll=(msg:string,a:string,label:string)=>'<footer>'+msg+'<button data-a="'+a+'">'+label+' ▶</button></footer>'
+const next=()=>jobs.filter(j=>!done(j)).sort((a,b)=>a.group-b.group||num(a)-num(b))[0]
+const geo:Record<string,number[]>={bj:[852,564],sh:[1005,868],hz:[963,902],nb:[1007,914],gz:[759,1151],sz:[781,1171]}
+let from=[1005,868],to=geo[next()?.city]||[892,842],moved=-5000
+function go(s:string){
+ page=s;begin=performance.now()
+ if(s==='title'){counts={};reaction='';from=to=geo.bj;localStorage.removeItem(key)}
+ else if(['map','end','last'].includes(s))save()
+ ui()
+}
+function ui(){
+ if(page==='title'){root.innerHTML='<header><img src="./title.png"><strong>The Way Here</strong><small>2022 — 2026</small><button data-a="start">开始旅程 ▶</button></header>';return}
+ if(page==='bye'){root.innerHTML='<b class="bubble">再见伦敦</b>'+scroll('四年，装进了一个书包。','fly','飞往上海');return}
+ if(['intro','flight'].includes(page)){root.innerHTML='';return}
+ if(page!=='map'){
+ from=to;to=[892,842];moved=performance.now()
+ root.innerHTML=page==='end'?scroll('回上海的那天，我还不知道自己会去哪里。','last','继续'):scroll('后来，地图上多了四盏灯。<small>《来时路》　2022 — 2026</small>','again','再看一遍');return
+ }
+ const j=next()
+ if(to!==geo[j.city]){from=to;to=geo[j.city];moved=performance.now()}
+ root.innerHTML='<div class="worktag">上海 · 书桌</div><button class="focus" data-a="step"><img class="bang" src="./mark.png"><span><img src="./'+j.logo+'.png">'+j.name+'</span><small>点击查看进展 ▶</small></button><div class="place">'+cities[j.city][0]+'</div><div class="log">'+j.steps.slice(0,num(j)+1).join('　›　')+'</div>'
+}
+async function reveal(j:Job){
+ lock=true
+ const result=j.steps[num(j)+1]
+ root.querySelector('.focus')?.remove()
+ const box=document.createElement('div')
+ const offer=result==='Offer'
+ box.className=offer?'mail result Offer':'response'
+ box.innerHTML=offer?'<div class="envelope"><strong>'+j.name+' · 获得 Offer</strong></div>':'<span>'+j.name+'</span><strong class="'+result+'">'+result+'</strong>'
+ root.append(box)
+ reaction=result;reactAt=performance.now()
+ await new Promise(r=>setTimeout(r,low?450:offer?2600:1600))
+ counts[j.id]=num(j)+1
+ if(jobs.every(done))go('end')
+ else {save();ui()}
+ lock=false
+}
+root.onclick=async e=>{
+ const a=(e.target as HTMLElement).closest('button')?.dataset.a
+ if(lock||!a)return
+ if(a==='step'){await reveal(next());return}
+ lock=true
+ if(a==='start'){root.querySelector('header')!.className='fade';await new Promise(r=>setTimeout(r,400));go('intro')}
+ else if(a==='fly')go('flight')
+ else if(a==='last')go('last')
+ else if(a==='again')go('title')
+ lock=false
+}
+window.onkeydown=e=>{if((e.key==='Enter'||e.code==='Space')&&!e.repeat){e.preventDefault();root.querySelector('button')?.click()}}
+function region(t:number,dt:number){
+ const end=page!=='map',p=low?1:ease((performance.now()-moved)/850)
+ const s=end?Math.min(H/928,W/510):mobile?1.48:Math.min(W/410,H/248)
+ const x=W*.5-(from[0]+(to[0]-from[0])*p)*s,y=H*(end?.42:.61)-(from[1]+(to[1]-from[1])*p)*s
+ draw('coast',x,y,s,1,1,0,0)
+ for(const id of Object.keys(geo)){
+ const [u,v]=geo[id],on=!end&&id===next().city
+ const a=x+u*s,b=y+v*s
+ if(!end&&!on&&Math.hypot(u-to[0],v-to[1])<80)continue
+ if(end&&!jobs.some(j=>j.city===id&&stage(j)==='Offer'))continue
+ const z=end?.49:on?Math.min(W/380,H/320):.39
+ draw('shade',a,b,z*1.2)
+ draw(id,a,b,z,on||end?1:.74,1,.5,.88)
+ jobs.filter(j=>stage(j)==='Offer'&&j.city===id).forEach((j,i)=>{
+ const lx=a+(i?1:-1)*(end?30:56*z)
+ draw('glow',lx,b-16,1.1+.15*Math.sin(t*3))
+ draw('lamp',lx,b-16,.92)
+ })
+ }
+ if(!end){
+ const a=(performance.now()-reactAt)/1000
+ const pose=reaction&&a<1.45?reaction==='Offer'?5:reaction==='未通过'?4:3:Math.floor(t*5)%3
+ draw('work'+pose,W*(mobile?.23:.15),H*(mobile?.787:.8),mobile?.76:.98)
+ }
+ for(let i=0;i<4;i++)draw('cloud'+i%3,(i*261+t*5)%(W+340)-170,H*(i%2?.97:.01),.74,.52)
+}
+

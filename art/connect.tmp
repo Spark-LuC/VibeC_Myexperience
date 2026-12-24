@@ -1,0 +1,48 @@
+from pathlib import Path
+f=Path('src/main.ts');s="import { journal } from './journal'\n"+f.read_text(encoding='utf8')
+s=s.replace("root.onclick = async (e) => {","const storyClick = async (e:MouseEvent) => {")
+s=s.replace("window.onkeydown = (e) => {","window.onkeydown = (e) => {\n if(browsing||e.target instanceof HTMLButtonElement)return")
+s=s.replace("function frame(now: number) {","function frame(now: number) {\n if(browsing){finish();return}")
+s=s.replace("  begin = performance.now()\n  ui()\n})","  showJournal()\n})")
+s=s.replace("  if (to !== geo[j.city]) {","  if (false) {")
+s=s.replace("  draw('coast', x, y, s, 1, 1, 0, 0)","  draw('coast', x, y, s, 1, 1, 0, 0)")
+s=s.replace("const x = W * 0.5 - (from[0] + (to[0] - from[0]) * p) * s,","const x = W * 0.5 - (end?(from[0] + (to[0] - from[0]) * p):900)*s+(end?0:panX),").replace("y = H * (end ? 0.42 : 0.61) - (from[1] + (to[1] - from[1]) * p) * s","y = H * (end ? 0.42 : 0.61) - (end?(from[1] + (to[1] - from[1]) * p):865)*s+(end?0:panY)")
+s=s.replace("if (!end && !on && Math.hypot(u - to[0], v - to[1]) < 80) continue","if(!end&& !on && ['nb','hz','gz'].includes(id)) continue")
+s=s.replace("'<div class=\"place\">'","'<div class=\"place\">'")
+s=s.replace("'</span><small>点击查看进展 ▶</small></button><div class=\"place\">'","'</span><small>点击查看进展 ▶</small></button><div class=\"place\">'")
+s+="""
+let browsing=true,panX=0,panY=0
+const back=document.createElement('button')
+back.textContent='‹ 秋招记录'
+back.className='back'
+document.body.append(back)
+function showJournal(){
+ browsing=true
+ back.hidden=true
+ document.querySelector('canvas')!.style.visibility='hidden'
+ journal(root,()=>{
+ browsing=false
+ document.querySelector('canvas')!.style.visibility='visible'
+ back.hidden=false
+ root.onclick=storyClick
+ begin=performance.now()
+ ui()
+ requestAnimationFrame(frame)
+ })
+}
+back.onclick=()=>{if(!lock)showJournal()}
+let drag:number[]|undefined
+root.addEventListener('pointerdown',e=>{
+ if(browsing||page!=='map'||(e.target as HTMLElement).closest('button'))return
+ root.setPointerCapture(e.pointerId)
+ drag=[e.clientX,e.clientY,panX,panY]
+})
+root.addEventListener('pointermove',e=>{
+ if(!drag)return
+ panX=Math.max(-W,Math.min(W,drag[2]+(e.clientX-drag[0])*W/innerWidth))
+ panY=Math.max(-H,Math.min(H,drag[3]+(e.clientY-drag[1])*H/innerHeight))
+})
+root.onpointerup=root.onpointercancel=()=>drag=undefined
+"""
+f.write_text(s,encoding='utf8')
+

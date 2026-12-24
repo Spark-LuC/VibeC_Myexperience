@@ -1,0 +1,221 @@
+import { W, H, mobile, draw, person, lamp, clamp, ease } from './render'
+export type Theme = 'maple' | 'pine' | 'cliff' | 'blue' | 'bamboo'
+export function mountain(
+  theme: Theme,
+  t: number,
+  pos: number,
+  visible: number,
+  frame = -1,
+  light = 0,
+  fog = 0,
+  zoom = 1,
+) {
+  const cliff = theme === 'cliff',
+    blue = theme === 'blue',
+    autumn = theme === 'maple'
+  const isBridge = (j: number) => cliff || (theme === 'bamboo' && j === 1)
+  const length = (j: number) => (blue ? 6 : isBridge(j) ? 15 : 10)
+  const width = (j: number) => 85 + (length(j) - 1) * 11
+  const rise = (j: number) => 43 + (length(j) - 1) * (isBridge(j) ? 6 : 13)
+  const side = (j: number) => ((blue || autumn) && j % 2 !== 0 ? -1 : 1)
+  const at = (j: number) => {
+    let x = 0,
+      y = 0
+    for (let i = 0; i < j; i++) {
+      x += side(i) * width(i)
+      y -= rise(i)
+    }
+    return [x, y]
+  }
+  const k = Math.floor(pos),
+    f = pos - k,
+    dir = side(k),
+    [X, Y] = at(k)
+  const dx = width(k),
+    dy = rise(k),
+    bridge = isBridge(k),
+    count = length(k)
+  const step = (f * dx - 42) / 11,
+    stair = clamp(step / (count - 1))
+  const px = X + dir * dx * f,
+    py = Y - (f * dx) / 2 - (bridge ? 0 : stair * (dy - dx / 2))
+  const scale = zoom * (mobile ? 0.9 : 1.09)
+  const cx =
+    W * 0.5 -
+    (X + dir * dx * ease(f)) * scale -
+    (dir * (1 - ease(f)) + side(k + 1) * ease(f)) * (mobile ? 36 : 48)
+  const cy = H * 0.52 - (Y - dy * ease(f)) * scale
+  const x = (v: number) => cx + v * scale,
+    y = (v: number) => cy + v * scale
+  for (let i = 0; i < 11; i++) {
+    const z = 0.34 + (i % 5) * 0.23
+    draw(
+      'cloud' + (i % 3),
+      ((((i * 193 + t * z * 4 - cx * 0.15) % (W + 500)) + (W + 500)) %
+        (W + 500)) -
+        250,
+      ((i * 87 + cy * 0.18) % (H + 180)) - 60,
+      z,
+      0.32 + z * 0.44,
+    )
+    if (i % 3 === 0) {
+      draw(
+        'land' + (i % 5),
+        (i * 117 + W + cx * 0.19) % W,
+        (i * 97 + H + cy * 0.28) % H,
+        0.21,
+        0.72,
+      )
+    }
+  }
+  for (let j = k - 2; j <= Math.ceil(visible); j++) {
+    if (j < 0) continue
+    const [u, v] = at(j),
+      a = clamp(visible - j + 1),
+      q = side(j),
+      m = side(j - 1)
+    if (y(v) < -240 || y(v) > H + 210) continue
+    const obj = (
+      n: string,
+      h: number,
+      g: number,
+      s = 1,
+      o = 1,
+      d = 1,
+      ay = 0.5,
+    ) => draw(n, x(u + h), y(v + g), scale * s, a * o, d, 0.5, ay)
+    obj('base' + ((j + 5) % 5), 0, 43, 1, 1, m)
+    obj('path' + ((j + 5) % 5), 0, 43, 1, 1, m)
+    if (q !== m) obj('path' + ((j + 5) % 5), 0, 43, 1, 1, q)
+    const tree = autumn
+      ? 'tree1'
+      : blue
+        ? 'tree2'
+        : theme === 'pine'
+          ? 'pine'
+          : theme === 'bamboo'
+            ? 'bamboo'
+            : 'tree0'
+    for (
+      let h = 0;
+      h < (theme === 'pine' ? 2 : theme === 'bamboo' ? 3 : 1);
+      h++
+    ) {
+      const tx = theme === 'pine' ? (h ? 48 : -54) : -q * (44 - h * 28)
+      obj('shade', tx + 7 + Math.sin(t), -18, 1.2, 0.72)
+      obj(
+        autumn && j % 3 === 1 ? 'tree4' : tree,
+        tx,
+        -16,
+        0.76 + h * 0.12 + (j % 3) * 0.09,
+        1,
+        h % 2 ? -1 : 1,
+        0.94,
+      )
+    }
+    if (theme === 'pine')
+      for (let h = 0; h < 2; h++) obj('wall', -64 + 115 * h, -14 + 25 * h, 0.56)
+    if (j > 0) {
+      const n = side(j - 1),
+        count = length(j - 1),
+        bridge = isBridge(j - 1),
+        dx = width(j - 1),
+        dy = rise(j - 1)
+      for (let i = count - 1; i >= 0; i--) {
+        const xx = n * (42 + 11 * i - dx),
+          yy = dy - 21 - i * (bridge ? 6 : 13)
+        obj(
+          'step' + (theme === 'bamboo' && bridge ? 3 : i % 3),
+          xx,
+          yy + 4,
+          1,
+          pos >= j - 1 + (42 + 11 * i) / dx ? 1 : 0.99,
+          n,
+        )!.tint = pos >= j - 1 + (42 + 11 * i) / dx ? 0xffffff : 0xe7dee0
+        if (bridge && i % 4 === 0) {
+          obj('post', xx - 24 * n, yy - 26, 0.81)
+          obj('post', xx + 24 * n, yy + 1, 0.81)
+        }
+      }
+    }
+  }
+  const walk = f > 0.001
+  const foot =
+    walk && !bridge && step > 0 && step < count - 1
+      ? ((step % 1) - ease((step % 1) * 1.65)) * 7
+      : 0
+  const resting = frame === 8 || frame === 9
+  const fx = x(px),
+    fy = y(py + foot)
+  if (resting || frame === 14)
+    draw('step0', fx - dir * 6 * scale, fy + 6 * scale, 0.54 * scale, 1, dir)
+  person(
+    fx,
+    fy,
+    t,
+    walk ? Math.floor((f * dx) / 3) % 8 : frame,
+    walk ? dir : frame === 10 && !light ? -dir : dir,
+    walk
+      ? 1
+      : frame === 8 || frame === 9 || frame === 10 || frame === 11
+        ? 0
+        : 1,
+    scale,
+  )
+  lamp(
+    fx + dir * (14 + 7 * light) * scale,
+    fy - (15 - 10 * light) * scale,
+    t,
+    light,
+    scale * 0.92,
+  )
+  for (let j = Math.max(0, k - 1); j <= k; j++) {
+    const [u, v] = at(j)
+    draw(
+      autumn ? 'tree3' : 'tree0',
+      x(u + side(j - 1) * 64),
+      y(v + 20),
+      scale * 0.47,
+      1,
+      1,
+      0.5,
+      0.94,
+    )
+  }
+  if (resting)
+    draw('sign', fx + dir * 30 * scale, fy - 29 * scale, 0.85 * scale)
+  if (cliff)
+    for (let i = 0; i < 5; i++)
+      draw(
+        'cloud' + (i % 3),
+        ((i * 214 + t * 6) % (W + 390)) - 190,
+        H * 0.85 + Math.sin(i + cy * 0.006) * 48,
+        1.17,
+        0.81,
+      )
+  for (let i = 0; i < 16; i++) {
+    const a = (t * 0.1 + i * 0.147) % 1
+    if (autumn)
+      draw(
+        'leaf',
+        (i * 89 + a * 63 + Math.sin(a * 12 + i) * 17) % W,
+        a * H,
+        0.73,
+        0.84,
+        1,
+        0.5,
+        0.5,
+        t + i,
+      )
+    else draw('glow', (i * 89 + a * 55) % W, a * H, 0.1, 0.9)
+  }
+  for (let i = 0; i < 3; i++)
+    draw(
+      'cloud' + (i % 3),
+      x(X + dir * (166 + i * 46 + Math.sin(t * 0.4) * 9 + (1 - fog) * 290)),
+      y(Y - 104 - i * 23),
+      0.87,
+      fog,
+    )
+  draw('cloud1', ((t * 11) % (W + 550)) - 240, H * 0.92, 1.45, 0.65)
+}

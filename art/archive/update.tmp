@@ -1,0 +1,43 @@
+from pathlib import Path
+f=Path('src/main.ts');s=f.read_text(encoding='utf8')
+s=s.replace("const stage=", "if(page==='map'&&jobs.every(done)){page='end';save()}\nconst stage=")
+s=s.replace("['qq','wy'].includes(j.logo)?'':","").replace("counts[j.id]=num(j)+1;save()", "counts[j.id]=num(j)+1;save()")
+s=s.replace("board.className=(active?", "board.className=(active?").replace("board.querySelector('section')!", """board.setAttribute('data-label',end?'上海 · 归途':'上海 · 秋招日记')
+ board.querySelector('section')!""")
+s=s.replace("if(!board){root.innerHTML='<article><section></section></article>","if(!board){root.innerHTML='<article><section></section></article>")
+s=s.replace("const walk=page==='map'&&!active?ease(dt/1.5):1","""const walk=page==='map'&&!active&&!low?ease(dt/1.9):1
+ if(walk<1){
+ const px=W*(mobile?.84:.83),py=H*(mobile?.40:.49)
+ draw('plane',px+65*(1-walk),py-43-36*(1-walk),.84,1-walk)
+ person(px+(x-30*s-px)*walk,py+(y+34*s-py)*walk,t,Math.floor(dt*12)%8,-1,0,s)
+ return
+ }""").replace("if(end){draw('',x-11*s,y-36*s,54*s,1,1,0,0,0,31*s)!.tint=0x273450;return}","""if(end){
+ draw('',x-11*s,y-36*s,54*s,1,1,0,0,0,31*s)!.tint=0x24354a
+ return}""")
+s=s.replace("if(page==='flight'&&dt>(low?1:5))go('map')","if(page==='flight'&&dt>(low?1:5)){go('map');dt=0}")
+s=s.replace("obj('boy1_15',-33,2,0)","").replace("const stretch=", """if(t%5>4.85)draw('',bx+8*s,by-27*s,4*s,1,1,.5,.5,0,2*s)!.tint=0x513437
+ if(t%11>9||sad)return
+ const stretch=""")
+s=s.replace("if(page==='intro')for", "if(page==='flight'&&dt>4.15)draw('cloud1',W*(1.55-ease((dt-4.15)/.85)),H*.44,W/213,ease((dt-4.15)/.85));if(page==='intro')for")
+s=s.replace("H*(i%3)*.09+.08*H,.53+i*.12,.85","H*(i%3)*.06+.025*H,.43+i*.11,scene===0?.85:.34")
+s=s.replace("if(scene===0){person","if(scene===0){for(const j of [-1,1])draw('star',W/2+j*(mobile?145:H*.31),H*(mobile?.285:.233),.85);person")
+s=s.replace("H*.84,1.3","H*.815,1.3")
+s=s.replace("if(page==='intro')draw('',0,0,W","if(page==='intro'&&dt<10.6)draw('',0,0,W")
+s=s.replace("if(scene===2){draw","if(scene===2){for(const j of [-1,1])arm(x,y-53*z,j*53*z,118*z);draw")
+s=s.replace("if(scene===4){","""if(scene>0&&scene<4){
+ const text=['','伦敦 · 泰晤士河','伦敦 · 千年之轮','London · LSE'][scene]
+ if(root.textContent!==text)root.innerHTML='<div class="memory">'+text+'</div>'
+ }
+ if(scene===4){if(root.querySelector('.memory'))root.innerHTML=''""")
+s=s.replace("low?6:15","low?8:15").replace("let dt=(now-begin)/1000,t=", "let dt=(now-begin)/1000,t=").replace("if(page==='intro'&&dt> (low?8:15))go('bye')","if(page==='intro'&&low)dt*=1.875; if(page==='intro'&&dt>15)go('bye')")
+s=s.replace("if(page==='intro')for(let i", "if(page==='intro')for(let i")
+s=s.replace("const el=(e.target", "const el=(e.target")
+s=s.replace("if(job&&!done(job)){", "if(job&&!done(job)){")
+f.write_text(s,encoding='utf8')
+f=Path('test.mjs');s=f.read_text();s=s.replace("const b=", """assert.equal(new Set(jobs.map(j=>j.logo)).size,13)
+assert.equal(jobs.length,14)
+const results=jobs.map(j=>j.steps.at(-1))
+assert.deepEqual(['Offer','未通过','主动结束流程'].map(x=>results.filter(r=>r===x).length),[4,9,1])
+assert.deepEqual(jobs.filter(j=>j.steps.at(-1)==='Offer').map(j=>j.city).sort(),['bj','bj','hz','sh'])
+const b=""").replace("await p.waitForSelector('.mail',{state:'detached'})","await p.waitForFunction(()=>!document.querySelector('.mail'))")
+f.write_text(s)
