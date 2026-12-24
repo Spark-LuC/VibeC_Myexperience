@@ -52,6 +52,23 @@ function resume() {
   camera = [...hero]
   go(stop >= route.length ? 'mail' : 'map')
 }
+function beginIntro() {
+  // Dissolve the last title frame over the moving map.
+  const canvas = document.querySelector('canvas')!
+  const still = canvas.cloneNode(false) as HTMLCanvasElement
+  still.getContext('2d')!.drawImage(canvas, 0, 0)
+  const header = root.querySelector('header')!
+  header.inert = true
+  go('intro')
+  root.append(still, header)
+  const duration = low ? 180 : 850
+  header.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: duration * 0.38, easing: 'ease-out', fill: 'forwards',
+  }).onfinish = () => header.remove()
+  still.animate([{ opacity: 1 }, { opacity: 1, offset: 0.16 }, { opacity: 0 }], {
+    duration, easing: 'ease-in-out', fill: 'forwards',
+  }).onfinish = () => still.remove()
+}
 function go(s: string) {
   page = s
   begin = performance.now()
@@ -64,7 +81,6 @@ function go(s: string) {
         ? '<button class="resume" data-a="resume">继续上次旅程</button>'
         : '') +
       '</header>'
-  if (s === 'intro') root.innerHTML = ''
   if (s === 'bye')
     root.innerHTML =
       '<b class="bubble">再见伦敦</b><footer>四年，装进了一个书包。<button data-a="fly">回家 ▶</button></footer>'
@@ -147,7 +163,7 @@ function click(e: MouseEvent) {
     localStorage.removeItem(key)
     hero = pos('sh')
     camera = [...hero]
-    go('intro')
+    beginIntro()
   } else if (a === 'resume') resume()
   else if (a === 'fly') go('flight')
   else if (a === 'intern') go('intern')
@@ -293,7 +309,7 @@ function homecoming(t: number, dt: number, internship: boolean) {
   const ground = H * 0.68
   const size = Math.min(W / 320, H / 270)
   if (!internship) {
-    const z = Math.max(W / 580, H / 640)
+    const z = Math.max(W / 480, H / 640)
     const north = places.sh[1]
     const south = places.nb[1]
     const y = H * 0.49 - (north + (south - north) * arrived) * z
@@ -307,10 +323,11 @@ function homecoming(t: number, dt: number, internship: boolean) {
     draw('case', x - 69 * size, y + south * z + 7 * size, size, walk)
   } else {
     const sky = Math.max(W / 800, H / 420)
-    draw('view0', x, H / 2, sky)
+    draw('bund', x, H / 2, sky)
     draw('cloud1', (t * 6) % (W + 300) - 150, H * 0.16, 0.72, 0.72)
     draw('sh', x - 80 * size, ground, 1.55 * size, 1, 1, 0.5, 0.88)
     draw('work' + Math.floor(t * 5) % 3, x + 50 * size, ground - 24 * size, size * 1.35)
+    draw('', x + 27 * size, ground - 124 * size, 46 * size, 0.94, 1, 0, 0)
     draw('byte', x + 50 * size, ground - 101 * size, size * 0.125)
   }
   if (!low && dt < 0.5) draw('', 0, 0, W, 1 - ease(dt * 2), 1, 0, 0, 0, H)
@@ -343,15 +360,6 @@ function frame(now: number) {
         W / 213,
         ease((dt - 4.15) / 0.85),
       )
-    if (page === 'intro')
-      for (let i of [-1, 1])
-        draw(
-          'cloud0',
-          W / 2 + i * W * 0.95 * ease(dt / 1.45),
-          H / 2,
-          W / 210,
-          1 - ease(dt / 1.45),
-        )
   } else {
     const scene =
       page === 'title'
@@ -380,7 +388,7 @@ function frame(now: number) {
           0.85,
         )
       person(x, H * 0.89, t, -1, 1, 1, mobile ? 1.55 : 1.22)
-      for (let i of [-1, 1]) draw('tree0', x + i * W * 0.49, H * 0.85, z * 0.98)
+      for (let i of [-1, 1]) draw('tree0', x + i * W * (mobile ? 0.56 : 0.49), H * 0.85, z * (mobile ? 0.6 : 0.98))
     }
     if (scene === 1) draw('bus', x + (dt - 4) * 122, H * 0.815, 1.3)
     if (scene === 2) {
@@ -452,6 +460,7 @@ setup([
   'coast',
   'atlas',
   'campus',
+  'bund',
   ...Object.keys(cities),
   ...Array.from({ length: 6 }, (_, i) => 'wave' + i),
   ...Array.from({ length: 6 }, (_, i) => 'work' + i),

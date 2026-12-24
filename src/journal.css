@@ -408,3 +408,11 @@ main:has(.journal) {
     top: 88%;
   }
 }
+
+/* 高清素材在总览页是缩小显示的，用平滑缩放避免锯齿 */
+.atlas,
+.site > img,
+.bar img,
+.key img {
+  image-rendering: auto;
+}

@@ -3,6 +3,8 @@ export const app = new Application()
 export let W = 640,
   H = 360,
   mobile = false
+// 高清场景和道具：按 2 倍分辨率载入，逻辑尺寸与旧素材一致
+const HD = /^(atlas|world|campus|bund|view[0124]|bj|sh|hz|nb|gz|sz|work\d|tree\d|cloud\d|bus|ship|plane|case|lamp|mark|star|leaf|shade|eye)$/
 const pool: Sprite[] = [],
   textures: Record<string, Texture> = {}
 let used = 0
@@ -22,7 +24,11 @@ export async function setup(extra: string[]) {
   for (let i = 0; i < 32; i++) names.push('boy' + (i >> 4) + '_' + (i % 16))
   await Promise.all(
     names.map(
-      async (n) => (textures[n] = await Assets.load('./' + n + '.png')),
+      async (n) =>
+        (textures[n] = await Assets.load({
+          src: './' + n + '.png',
+          data: { resolution: HD.test(n) ? 2 : 1 },
+        })),
     ),
   )
   resize()
@@ -35,7 +41,8 @@ function resize() {
     : Math.min(innerWidth / 596, innerHeight / 362)
   W = Math.round(innerWidth / s)
   H = Math.round(innerHeight / s)
-  app.renderer.resize(W, H)
+  // 画布按屏幕实际像素渲染，避免二次放大让细节发虚
+  app.renderer.resize(W, H, Math.min(3, Math.max(1, s * devicePixelRatio)))
 }
 export function draw(
   n: string,
