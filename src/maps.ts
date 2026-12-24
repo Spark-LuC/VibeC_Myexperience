@@ -38,14 +38,14 @@ export function world(t: number, school: number, flight = -1) {
   const fly = flying ? ease(flight / 1.35) : 0
   const normal = mobile ? Math.max(0.74, H / 556) : Math.max(W / 791, H / 555)
   const s =
-    normal * (1 + 0.48 * push) * (1 - fly) + fly * (mobile ? W / 390 : W / 798)
+    normal * (1 + 0.48 * push) * (1 - fly) + fly * (mobile ? W / 390 : W / 590)
   const x =
     W *
     ((mobile ? 0.43 : 0.6) +
       push * (mobile ? 0.07 : -0.1) -
-      fly * (mobile ? 0.3 : 0.08))
+      fly * (mobile ? 0.3 : 0.34))
   const y =
-    H * ((mobile ? 0.38 : 0.35) + push * 0.19 + fly * (mobile ? 0.04 : 0.01))
+    H * ((mobile ? 0.38 : 0.35) + push * 0.19 + fly * (mobile ? 0.04 : 0.1))
   ocean('world', x, y, s, 707, 446, t)
   draw('glow', x, y, 1.9)
   draw('star', x, y, 0.9)
@@ -53,7 +53,7 @@ export function world(t: number, school: number, flight = -1) {
     const u = ease((flight - 1.35) / 2.85),
       dx = 282 * s,
       dy = 54 * s,
-      h = mobile ? H * 0.19 : H * 0.24
+      h = dx * 0.05
     const route = (v: number) => [x + dx * v, y + dy * v - 4 * h * v * (1 - v)]
     for (let i = 0; i < u * 40; i++) {
       const [a, b] = route(i / 40)

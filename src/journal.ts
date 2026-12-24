@@ -11,10 +11,15 @@ export const places: Record<string, number[]> = {
 const music = new Audio('./journey.wav')
 music.loop = true
 music.volume = 0.24
+music.preload = 'auto'
+music.autoplay = true
+const activation = new AbortController()
 function startBgm() {
-  void music.play().catch(() => {
-    document.addEventListener('click', startBgm, { capture: true, once: true })
-  })
+  if (music.paused) void music.play().catch(() => {})
+}
+music.addEventListener('playing', () => activation.abort(), { once: true })
+for (const event of ['pointerdown', 'touchend', 'keydown', 'click']) {
+  document.addEventListener(event, startBgm, { capture: true, signal: activation.signal })
 }
 startBgm()
 

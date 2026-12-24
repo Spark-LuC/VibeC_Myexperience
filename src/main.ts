@@ -62,6 +62,10 @@ function go(s: string) {
   if (s === 'bye')
     root.innerHTML =
       '<b class="bubble">再见伦敦</b><footer>四年，装进了一个书包。<button data-a="fly">飞往上海 ▶</button></footer>'
+  if (s === 'ningbo')
+    root.innerHTML = '<footer>落地上海后，我先回了趟宁波。<button data-a="intern">去上海 ▶</button></footer>'
+  if (s === 'intern')
+    root.innerHTML = '<footer>后来，我去了上海，在字节跳动实习。<button data-a="recruit">进入秋招 ▶</button></footer>'
   if (s === 'map') {
     goal = target()
     root.innerHTML =
@@ -151,6 +155,12 @@ function click(e: MouseEvent) {
     go('intro')
   } else if (a === 'resume') resume()
   else if (a === 'fly') go('flight')
+  else if (a === 'intern') go('intern')
+  else if (a === 'recruit') {
+    hero = pos('sh')
+    camera = [...hero]
+    go('map')
+  }
   else if (a === 'show') {
     startCam = [...camera]
     go('locate')
@@ -280,6 +290,34 @@ function region(t: number, dt: number) {
     go('city')
   }
 }
+function homecoming(t: number, dt: number, internship: boolean) {
+  const arrived = low ? 1 : ease(dt / 1.6)
+  const x = W / 2
+  const ground = H * 0.68
+  const size = Math.min(W / 320, H / 270)
+  if (!internship) {
+    const z = Math.max(W / 580, H / 640)
+    const north = places.sh[1]
+    const south = places.nb[1]
+    const y = H * 0.49 - (north + (south - north) * arrived) * z
+    draw('atlas', x - places.nb[0] * z, y, z, 1, 1, 0, 0)
+    const towerAlpha = ease((y + north * z - 42 * size) / (54 * size))
+    draw('sh', x, y + north * z, size, towerAlpha, 1, 0.5, 0.86)
+    draw('nb', x, y + south * z, 1.35 * size, 1, 1, 0.5, 0.86)
+    const walk = low ? 1 : ease(dt / 2.2)
+    person(x - 45 * size, y + (north + (south - north) * walk) * z + 21 * size,
+      t, walk < 1 ? Math.floor(t * 10) % 8 : -1, 1, 0, size)
+    draw('case', x - 69 * size, y + south * z + 7 * size, size, walk)
+  } else {
+    const sky = Math.max(W / 800, H / 420)
+    draw('view0', x, H / 2, sky)
+    draw('cloud1', (t * 6) % (W + 300) - 150, H * 0.16, 0.72, 0.72)
+    draw('sh', x - 80 * size, ground, 1.55 * size, 1, 1, 0.5, 0.88)
+    draw('work' + Math.floor(t * 5) % 3, x + 50 * size, ground - 24 * size, size * 1.35)
+    draw('byte', x + 50 * size, ground - 101 * size, size * 0.125)
+  }
+  if (!low && dt < 0.5) draw('', 0, 0, W, 1 - ease(dt * 2), 1, 0, 0, 0, H)
+}
 function frame(now: number) {
   if (browsing) {
     finish()
@@ -291,11 +329,13 @@ function frame(now: number) {
   if (page === 'intro' && low) dt *= 1.875
   if (page === 'intro' && dt > 15) go('bye')
   if (page === 'flight' && dt > (low ? 1 : 5)) {
-    go('map')
+    go('ningbo')
     dt = 0
   }
   if (['map', 'locate', 'walking', 'city', 'mail', 'inbox'].includes(page)) {
     region(t, dt)
+  } else if (page === 'ningbo' || page === 'intern') {
+    homecoming(t, dt, page === 'intern')
   } else if (page === 'flight' || (page === 'intro' && dt < 2.8)) {
     world(t, dt, page === 'flight' ? dt : -1)
     if (page === 'flight' && dt > 4.15)
@@ -370,9 +410,7 @@ function frame(now: number) {
         draw('leaf', (i * 138 + t * 13) % W, (i * 83 + t * 35) % H)
     }
     if (scene > 0 && scene < 4) {
-      const text = ['', '伦敦 · 泰晤士河', '伦敦眼', 'London · LSE'][
-        scene
-      ]
+      const text = ['', '大本钟', '伦敦眼', 'LSE'][scene]
       if (
         !root.querySelector('.memory') ||
         root.querySelector('.memory')!.textContent !== text
@@ -433,6 +471,7 @@ setup([
   'bus',
   'case',
   'desk',
+  'byte',
   'eye',
   'leaf',
   'mark',
