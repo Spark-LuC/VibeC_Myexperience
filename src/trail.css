@@ -7,8 +7,7 @@
 }
 .trail .pin,
 .trail .direction,
-.instruction,
-.skip {
+.instruction {
   position: absolute;
   transform: translate(-50%, -50%);
   white-space: nowrap;
@@ -26,8 +25,7 @@
   filter: drop-shadow(0 0 8px #ffda51);
 }
 .pin span,
-.instruction,
-.skip {
+.instruction {
   color: #fff9dd;
   background: #173f40;
   padding: 9px 20px;
@@ -39,16 +37,10 @@
   padding: 4px 10px;
   margin-top: 5px;
 }
-.instruction,
-.skip {
+.instruction {
   bottom: 3%;
   left: 50%;
   font-size: clamp(14px, 1.3vw, 22px);
-}
-.skip {
-  bottom: auto;
-  top: 12%;
-  font-size: 14px;
 }
 .direction b {
   display: block;
@@ -236,13 +228,6 @@
   .letters > div {
     animation: none;
   }
-}
-.trail .skip {
-  top: auto;
-  bottom: 2%;
-  left: auto;
-  right: 3%;
-  transform: none;
 }
 .trail .memory {
   top: 15%;

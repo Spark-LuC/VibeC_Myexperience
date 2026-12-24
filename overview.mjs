@@ -28,15 +28,17 @@ try {
     assert.equal(await p.locator('.music').count(), 0)
     await p.waitForFunction(() => window.bgm.loop && window.bgm.currentTime > 0)
     for (let [tab, n] of [
-      ['获面试', 9],
+      ['获面试', 8],
       ['Offer', 4],
-      ['未通过', 9],
+      ['未通过', 8],
       ['主动结束', 1],
-      ['全部', 14],
+      ['全部', 13],
     ]) {
       await p.click('[data-tab="' + tab + '"]')
       assert.equal(await p.locator('.record').count(), n)
     }
+    await p.click('[data-job=li1]')
+    assert.equal(await p.locator('.expanded .path').count(), 2)
     await p.click('.record')
     await p.waitForSelector('.path')
     await p.click('[data-city=sh]')

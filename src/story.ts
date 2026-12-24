@@ -21,8 +21,8 @@ export const jobs = [
   job('sp', '虾皮 Shopee', 'sz', 1, '未通过'),
   job('mi', '米哈游', 'sh', 1, '未通过'),
   job('qq', '腾讯', 'sz', 1, '未通过'),
-  job('li1', '理想汽车（第一次）', 'bj', 2, '一面 未通过', 'li'),
-  job('li2', '理想汽车（第二次）', 'bj', 2, '一面 未通过', 'li'),
+  job('li1', '理想汽车', 'bj', 2, '一面 未通过', 'li'),
+  job('li2', '理想汽车', 'bj', 2, '一面 未通过', 'li'),
   job('think', '联想', 'bj', 2, '一面 二面 Offer'),
   job('wy', '网易', 'gz', 2, '一面 二面 HR面 未通过'),
   job('trip', '携程', 'sh', 2, '一面 二面 CTO面 未通过'),
@@ -32,3 +32,18 @@ export const jobs = [
   job('dj', 'DJI 大疆', 'sz', 3, '一面 一面通过 主动结束流程'),
 ]
 export type Job = (typeof jobs)[number]
+
+export function companyRows(records: Job[]) {
+  const grouped = new Map<string, Job[]>()
+  for (const record of records) {
+    const key = record.city + record.name
+    const group = grouped.get(key) ?? []
+    group.push(record)
+    grouped.set(key, group)
+  }
+  const rank = (group: Job[]) =>
+    group.some(j => j.steps.includes('Offer')) ? 0 :
+    group.some(j => j.steps.length > 2) ? 1 : 2
+  return [...grouped.values()].sort((a,b) =>
+    rank(a) - rank(b) || b[0].steps.length - a[0].steps.length)
+}

@@ -1,4 +1,4 @@
-import { jobs, cities, type Job } from './story'
+import { jobs, cities, companyRows, type Job } from './story'
 import './journal.css'
 export const places: Record<string, number[]> = {
   bj: [434, 182],
@@ -39,26 +39,21 @@ export function journal(root: HTMLElement, story: () => void) {
     未通过: (j) => last(j) === '未通过',
     主动结束: (j) => last(j) === '主动结束流程',
   }
-  const ordered = [...jobs].sort(
-    (a, b) =>
-      Number(last(b) === 'Offer') - Number(last(a) === 'Offer') ||
-      b.steps.length - a.steps.length,
-  )
   function paint() {
-    const list = ordered.filter(
+    const list = companyRows(jobs.filter(
       (j) => filters[filter](j) && (!city || city === j.city),
-    )
+    ))
     root.innerHTML = `<div class="journal">
 <div class="bar"><img src="./title.png"><span>Spark　 /　2026 秋招</span><button data-story>回看旅程 ▷</button></div>
 <div class="ledger"><h1>我的秋招记录</h1><p>13 家公司 · 14 次投递 · 9 次进入面试</p>
 <div class="tabs">${Object.keys(filters)
       .map(
         (k) =>
-          `<button data-tab="${k}" class="${filter === k ? 'chosen' : ''}">${k} <b>${ordered.filter(filters[k]).length}</b></button>`,
+          `<button data-tab="${k}" class="${filter === k ? 'chosen' : ''}">${k} <b>${companyRows(jobs.filter(filters[k])).length}</b></button>`,
       )
       .join('')}</div>
 <div class="hint">${city ? `<button data-clear>${cities[city][0]} ×　显示全部城市</button>` : '点击公司，查看完整面试过程'}</div>
-<div class="records">${list.map((j) => `<button class="record ${selected === j.id ? 'expanded' : ''}" data-job="${j.id}"><img src="./${j.logo}.png"><span>${j.name}<small>${cities[j.city][0]} · ${interviewed(j) ? '进入面试' : '未进入面试'}</small></span><b class="${last(j)}">${last(j) === '主动结束流程' ? '主动结束' : last(j)}</b><u>${selected === j.id ? '−' : '＋'}</u>${selected === j.id ? `<div class="path">${j.steps.join('　→　')}</div>` : ''}</button>`).join('') || '<p>此城市没有符合筛选的记录。</p>'}</div></div>
+<div class="records">${list.map((group) => { const j = group[0]; return `<button class="record ${selected === j.id ? 'expanded' : ''}" data-job="${j.id}"><img src="./${j.logo}.png"><span>${j.name}<small>${cities[j.city][0]} · ${group.length > 1 ? '两次投递 · ' : ''}${interviewed(j) ? '进入面试' : '未进入面试'}</small></span><b class="${last(j)}">${last(j) === '主动结束流程' ? '主动结束' : last(j)}</b><u>${selected === j.id ? '−' : '＋'}</u>${selected === j.id ? group.map(record => `<div class="path">${record.steps.join('　→　')}</div>`).join('') : ''}</button>`}).join('') || '<p>此城市没有符合筛选的记录。</p>'}</div></div>
 <div class="viewport"><div class="atlas">${Object.entries(places)
       .map(([k, [x, y]]) => {
         const offers = jobs.filter((j) => j.city === k && last(j) === 'Offer')

@@ -1,7 +1,7 @@
 import { journal, places } from './journal'
 import { setup, draw, W, H, mobile, person, ease, finish } from './render'
 import { world } from './maps'
-import { cities, jobs, type Job } from './story'
+import { cities, jobs, companyRows } from './story'
 import './trail.css'
 const root = document.querySelector('main')!,
   low = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -11,7 +11,13 @@ const read = new Set<string>(JSON.parse(localStorage.getItem(key) || '[]'))
 const name = (id: string) => cities[id][0]
 const local = (id: string) => jobs.filter((j) => j.city === id)
 const complete = (id: string) => local(id).every((j) => read.has(j.id))
-const target = () => route.find((id) => !complete(id)) || 'sz'
+const routeKey = key + '-city'
+const savedCity = localStorage.getItem(routeKey)
+let stop = savedCity === null
+  ? route.findIndex(id => !complete(id))
+  : route.indexOf(savedCity)
+if (stop < 0) stop = route.length
+const target = () => route[stop]
 const pos = (id: string) => [places[id][0], places[id][1] + 13]
 let page = 'title',
   begin = 0,
@@ -41,10 +47,10 @@ function overview() {
 }
 back.onclick = overview
 function resume() {
-  const i = route.indexOf(target())
+  const i = stop
   hero = pos(route[i - 1] || 'sh')
   camera = [...hero]
-  go(read.size === jobs.length ? 'mail' : 'map')
+  go(stop >= route.length ? 'mail' : 'map')
 }
 function go(s: string) {
   page = s
@@ -54,14 +60,14 @@ function go(s: string) {
   if (s === 'title')
     root.innerHTML =
       '<header><img src="./title.png" alt="来时路"><strong>The Way Here</strong><small>2022 — 2026</small><button data-a="start">开始旅程 ▶</button>' +
-      (read.size
+      (read.size || stop > 0
         ? '<button class="resume" data-a="resume">继续上次旅程</button>'
         : '') +
       '</header>'
   if (s === 'intro') root.innerHTML = ''
   if (s === 'bye')
     root.innerHTML =
-      '<b class="bubble">再见伦敦</b><footer>四年，装进了一个书包。<button data-a="fly">飞往上海 ▶</button></footer>'
+      '<b class="bubble">再见伦敦</b><footer>四年，装进了一个书包。<button data-a="fly">回家 ▶</button></footer>'
   if (s === 'ningbo')
     root.innerHTML = '<footer>落地上海后，我先回了趟宁波。<button data-a="intern">去上海 ▶</button></footer>'
   if (s === 'intern')
@@ -99,41 +105,27 @@ function go(s: string) {
       '<p>后来，地图上多了四盏灯。</p><button data-a="overview">下一步</button></div></div>'
 }
 function panel() {
-  const list = local(goal)
-  root.innerHTML =
-    '<div class="citybook"><div class="heading"><strong>' +
-    name(goal) +
-    '</strong><span>点击公司查看历程</span></div><div class="companies">' +
-    list
-      .map((j) => {
-        const show = opened === j.id
-        const steps = j.steps.map((v) => (v === 'Offer' ? '等待结果' : v))
-        return (
-          '<button data-id="' +
-          j.id +
-          '" class="' +
-          (show ? 'viewing' : '') +
-          '"><img src="./' +
-          j.logo +
-          '.png"><span>' +
-          j.name +
-          '</span><small>' +
-          (show ? '收起 −' : read.has(j.id) ? '已看 ✓' : '查看 ›') +
-          '</small>' +
-          (show ? '<div>' + steps.join(' → ') + '</div>' : '') +
-          '</button>'
-        )
-      })
-      .join('') +
-    '</div><div class="bottom">' +
-    (complete(goal)
-      ? '<button data-a="next">' +
-        (read.size === jobs.length
-          ? '查看结局 ▶'
-          : '返回地图 · 前往' + name(target()) + ' ▶') +
-        '</button>'
-      : '还剩 ' + list.filter((j) => !read.has(j.id)).length + ' 条未查看') +
-    '</div></div>'
+  const rows = companyRows(local(goal))
+  const nextCity = route[stop + 1]
+  const label = nextCity ? '下一站 · ' + name(nextCity) : '查看结局'
+  const buttons = rows.map(group => {
+    const job = group[0]
+    const show = opened === job.id
+    const viewed = group.every(record => read.has(record.id))
+    const paths = show ? group.map(record => {
+      const steps = record.steps.map(step => step === 'Offer' ? '等待结果' : step)
+      return '<div class="journey-line">' + steps.join(' → ') + '</div>'
+    }).join('') : ''
+    return `<button data-id="${job.id}" class="${show ? 'viewing' : ''}">
+      <img src="./${job.logo}.png"><span>${job.name}</span>
+      <small>${show ? '收起 −' : viewed ? '已看 ✓' : '查看 ›'}</small>${paths}
+    </button>`
+  }).join('')
+  root.innerHTML = `<div class="citybook">
+    <div class="heading"><strong>${name(goal)}</strong><span>点击公司查看历程</span></div>
+    <div class="companies">${buttons}</div>
+    <div class="bottom"><button data-a="next">${label} ▶</button></div>
+  </div>`
 }
 function click(e: MouseEvent) {
   const btn = (e.target as HTMLElement).closest('button')
@@ -142,12 +134,15 @@ function click(e: MouseEvent) {
   if (id) {
     const top = root.querySelector('.companies')!.scrollTop
     opened = opened === id ? '' : id
-    read.add(id)
+    const group = companyRows(local(goal)).find(records => records[0].id === id)
+    for (const record of group ?? []) read.add(record.id)
     localStorage.setItem(key, JSON.stringify([...read]))
     panel()
     root.querySelector('.companies')!.scrollTop = top
     root.querySelector('.viewing')?.scrollIntoView({ block: 'nearest' })
   } else if (a === 'start') {
+    stop = 0
+    localStorage.removeItem(routeKey)
     read.clear()
     localStorage.removeItem(key)
     hero = pos('sh')
@@ -173,8 +168,10 @@ function click(e: MouseEvent) {
     )
     go('walking')
   } else if (a === 'next') {
+    stop++
+    localStorage.setItem(routeKey, target() ?? 'mail')
     camera = [...hero]
-    go(read.size === jobs.length ? 'mail' : 'map')
+    go(stop >= route.length ? 'mail' : 'map')
   } else if (a === 'inbox') go('inbox')
   else if (a === 'overview') overview()
 }
@@ -447,11 +444,6 @@ function frame(now: number) {
     if (page === 'intro' && dt < 10.6)
       draw('', 0, 0, W, 1 - ease(((dt - 2.8) % 2.45) / 0.45), 1, 0, 0, 0, H)
   }
-  if (page === 'intro' && !root.querySelector('.skip'))
-    root.insertAdjacentHTML(
-      'beforeend',
-      '<button class="skip" data-a="resume">跳过序章 ▷</button>',
-    )
   finish()
   requestAnimationFrame(frame)
 }

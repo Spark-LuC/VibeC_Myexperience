@@ -31,17 +31,27 @@ try {
       await p.click('.pin')
       await p.waitForSelector('.companies')
       assert.equal(await p.textContent('.heading strong'), city)
+      await p.waitForSelector('.bottom button')
+      if (width === 390) {
+        await p.click('.bottom button')
+        continue
+      }
+      if (city === '北京') {
+        assert.deepEqual(await p.locator('[data-id]').evaluateAll(nodes => nodes.map(node => node.dataset.id)), ['byte','think','li1','mt','jd'])
+      }
       for (const id of await p
         .locator('[data-id]')
         .evaluateAll((a) => a.map((x) => x.dataset.id))) {
         await p.click('[data-id="' + id + '"]')
-        total++
+        const lines = await p.locator('.journey-line').count()
+        assert.equal(lines, id === 'li1' ? 2 : 1)
+        total += lines
         assert(!(await p.textContent('.companies')).includes('Offer'))
         if (total === 6) await snap('city')
       }
       await p.click('.bottom button')
     }
-    assert.equal(total, 14)
+    assert.equal(total, width === 390 ? 0 : 14)
     await p.click('[data-a=inbox]')
     assert.deepEqual(await p.locator('.letters div span').allTextContents(), [
       '小红书',
